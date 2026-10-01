@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import {HttpClient, HttpHeaders} from "@angular/common/http";
-import {firstValueFrom, Observable} from "rxjs";
+import {firstValueFrom, Observable, map} from "rxjs";
 import {Competition} from "../models/competition";
 import {CompetitionInfo} from "../models/competition-info";
 import {ClassesObj, Runner} from "../models/classes";
@@ -25,11 +25,23 @@ export class LiveHttpServiceService {
 
   }
 
-  getCompetitions():Observable<Object>{
+   getCompetitions(): Observable<Object> {
+      return this.http.get(
+        this.API_URL + '?method=getcompetitions',
+          { responseType: 'text' }
+        ).pipe(
+          map(text => {
+            console.log('text ' + text);
+            const fixedText = text.replace("\"Кракра Пернишки\"","Кракра");
+            return JSON.parse(fixedText);
+          })
+      );
+  }
+/*   getCompetitions():Observable<Object>{
 
     var r = this.http.get<Object>(this.API_URL+'?method=getcompetitions');
     return r;
-  }
+  } */
 
   getCompetitionInfo(id:number):Observable<CompetitionInfo>{
      return this.http.get<CompetitionInfo>(this.API_URL+'?method=getcompetitioninfo&comp='+id);
