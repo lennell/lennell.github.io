@@ -25,7 +25,42 @@ export class LiveHttpServiceService {
 
   }
 
-   getCompetitions(): Observable<Object> {
+repairJson(json: string): string {
+    let result = '';
+    let inString = false;
+
+    for (let i = 0; i < json.length; i++) {
+      const c = json[i];
+
+      if (c === '"') {
+        if (!inString) {
+          inString = true;
+          result += c;
+        } else {
+          const next = json.slice(i + 1).trimStart()[0];
+
+          if (
+            next === ',' ||
+            next === '}' ||
+            next === ']' ||
+            next === ':' ||
+            next === undefined
+          ) {
+            inString = false;
+            result += c;
+          } else {
+            result += '\\"';
+          }
+        }
+      } else {
+        result += c;
+      }
+    }
+
+    return result;
+  }
+
+/*    getCompetitions(): Observable<Object> {
       return this.http.get(
         this.API_URL + '?method=getcompetitions',
           { responseType: 'text' }
@@ -37,11 +72,25 @@ export class LiveHttpServiceService {
           })
       );
   }
-/*   getCompetitions():Observable<Object>{
+  getCompetitions():Observable<Object>{
 
     var r = this.http.get<Object>(this.API_URL+'?method=getcompetitions');
     return r;
   } */
+
+ getCompetitions(): Observable<Object> {
+  console.log('aaa');
+  return this.http.get(
+    this.API_URL + '?method=getcompetitions',
+      { responseType: 'text' }
+    ).pipe(
+      map(text => {
+        console.log('text ' + text);
+        const fixedText = this.repairJson(text)
+        return JSON.parse(fixedText);
+      })
+  );
+}
 
   getCompetitionInfo(id:number):Observable<CompetitionInfo>{
      return this.http.get<CompetitionInfo>(this.API_URL+'?method=getcompetitioninfo&comp='+id);
