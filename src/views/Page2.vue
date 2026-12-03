@@ -3,5 +3,5 @@
 </script>
 
 <template>
-    <p>Sida 2</p>
+    <p>Sida 2c</p>
 </template>
